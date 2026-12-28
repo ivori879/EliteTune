@@ -1,0 +1,53 @@
+[workspace]
+resolver = "2"
+members = ["et-core", "elitetune"]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2021"
+license = "LicenseRef-EliteTune"
+publish = false
+
+[workspace.dependencies]
+et-core = { path = "et-core" }
+serde_json = "1"
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_UI_Input_XboxController",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Shell",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Devices_Properties",
+    "Win32_System_Threading",
+    "Win32_System_Performance",
+    "Win32_System_Registry",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_SystemServices",
+    "Win32_System_SystemInformation",
+    "Win32_System_Pipes",
+    "Win32_Storage_FileSystem",
+    "Win32_Security",
+    "Win32_Media",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Com",
+    "Win32_Networking_WinHttp",
+    "Win32_System_Services",
+    "Win32_UI_Controls_Dialogs",
+    "Win32_System_Console",
+    "Win32_Globalization",
+    "Win32_System_IO",
+    "Win32_UI_HiDpi",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

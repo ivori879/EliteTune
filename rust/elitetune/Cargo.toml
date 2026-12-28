@@ -1,0 +1,40 @@
+[package]
+name = "elitetune"
+description = "EliteTune : reglage logiciel des sticks de la Xbox Elite Series 2 (Windows)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "elitetune"
+path = "src/lib.rs"
+
+[[bin]]
+name = "EliteTune"
+path = "src/main.rs"
+
+# Garde-fou et sonde : restaure HidHide si EliteTune s'arrete (meme en plantage) et montre ce que
+# voit un jeu (processus non autorise dans HidHide).
+[[bin]]
+name = "EliteTuneGuard"
+path = "src/bin/guard.rs"
+
+# Outil de developpement : manette Xbox 360 virtuelle qui joue des mouvements reproductibles.
+[[bin]]
+name = "EliteTuneFakePad"
+path = "src/bin/fakepad.rs"
+
+[dependencies]
+eframe = "0.38.1"
+egui = "0.38.1"
+egui_plot = "0.39.0"
+et-core.workspace = true
+raw-window-handle = "0.6"
+serde_json.workspace = true
+sha2 = "0.11.3"
+vigem-client = { version = "0.1.4", features = ["unstable_xtarget_notification"] }
+windows.workspace = true
+
+[build-dependencies]
+winresource = "0.1.34"

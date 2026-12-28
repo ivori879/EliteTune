@@ -56,5 +56,5 @@ Valeurs en fractions (0.05 = 5 %). `gate` : `Radial`, `Square` ou `RoundDiagonal
   réglages en cours en vert contre un profil ou les valeurs par défaut en indigo, tableau des différences en ambre.
 - En-tête : profil chargé, en vert s'il est identique, en ambre s'il a été modifié.
 
-Code : `src/core/profile.h/.cpp` (pur, testé), `src/runtime/profile_store.h/.cpp` (fichiers),
-page dans `src/app/app.cpp`.
+Code : `rust/et-core/src/profile.rs` (pur, testé), `rust/elitetune/src/runtime/profile_store.rs` (fichiers),
+page dans `rust/elitetune/src/ui/profiles.rs`.

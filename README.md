@@ -238,7 +238,7 @@ Microsoft.*
 
 ## Compiler depuis les sources
 
-Architecture, compilation (CMake + Visual Studio 2022), tests et publication : voir [docs/developpement.md](docs/developpement.md).
+Architecture, compilation (Rust), tests et publication : voir [docs/developpement.md](docs/developpement.md).
 
 ## Composants tiers
 

@@ -11,3 +11,6 @@ logs/
 # Les notes de version, elles, sont gardees.
 dist/*
 !dist/NOTES-*.md
+
+# Compilation Rust
+rust/target/

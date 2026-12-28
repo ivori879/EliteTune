@@ -1,7 +1,7 @@
 # EliteTune
 
 Outil Windows de tuning **logiciel** des joysticks pour la Xbox Elite Wireless Controller Series 2.
-C++20 · Dear ImGui + ImPlot · Direct3D 11.
+Rust · egui / eframe (wgpu) · XInput, ViGEmBus, HidHide.
 
 > **Mode logiciel uniquement.** Tous les traitements sont faits par Windows. Rien n'est écrit dans la
 > mémoire de la manette. Voir [docs/logiciel-vs-materiel.md](logiciel-vs-materiel.md).
@@ -54,7 +54,7 @@ powershell -ExecutionPolicy Bypass -File tools\make_installer.ps1
 ```
 
 Le script compile en Release, lance les tests (pas d'installeur si un test échoue), puis produit
-`dist\EliteTune-<version>-Setup.exe` et son SHA-256. Version unique : `project(VERSION)` dans `CMakeLists.txt`.
+`dist\EliteTune-<version>-Setup.exe` et son SHA-256. Version unique : `version` dans `rust\Cargo.toml` (section `[workspace.package]`).
 
 ## Mises à jour
 
@@ -78,13 +78,13 @@ Paramètres & logs > **Mises à jour** :
 
 Publier une version :
 
-1. Augmenter `project(EliteTune VERSION x.y.z)` dans `CMakeLists.txt`.
+1. Augmenter `version = "x.y.z"` dans `rust\Cargo.toml`.
 2. Construire en indiquant le dépôt (il est compilé dans l'appli) :
    `powershell -ExecutionPolicy Bypass -File tools\make_installer.ps1 -Repo compte/EliteTune`
 3. Créer la publication `vx.y.z` sur GitHub avec `EliteTune-x.y.z-Setup.exe` et son `.sha256` (le script
    affiche la commande `gh release create`). Ni brouillon, ni pré-version.
 
-Une version construite sans `-Repo` n'a pas de source de mise à jour (« non configurée »).
+Sans `-Repo`, le dépôt par défaut est `ivori879/EliteTune` (variable `ET_UPDATE_REPO` à la compilation).
 
 ## Bluetooth
 L'Elite Series 2 en Bluetooth passe aussi par XInput (pilote Windows `xinputhid`) : lecture, traitement,
@@ -102,7 +102,7 @@ sortie virtuelle et diagnostics sont identiques à l'USB.
 
 ## Prérequis (développement)
 
-- **Visual Studio 2022** (ou Build Tools) avec « Développement Desktop en C++ ».
+- **Rust** (`winget install Rustlang.Rustup`, chaîne `stable-x86_64-pc-windows-msvc`) et les **Build Tools de Visual Studio 2022** (éditeur de liens et compilateur de ressources).
 - Pour la sortie virtuelle (optionnels, l'appli fonctionne en lecture seule sans eux) :
   - **ViGEmBus** : pilote signé, projet archivé (plus de mises à jour). `winget install ViGEm.ViGEmBus`
   - **HidHide** : pilote signé, maintenu. `winget install Nefarius.HidHide` (redémarrage demandé)
@@ -110,16 +110,14 @@ sortie virtuelle et diagnostics sont identiques à l'USB.
 ## Compiler
 
 ```powershell
-cmake --preset vs2022
-cmake --build --preset release
-ctest --preset release
-.\build\vs2022\bin\Release\EliteTune.exe
+cd rust
+cargo test --release --workspace
+cargo build --release --workspace
+.\target\release\EliteTune.exe
 ```
 
-`EliteTuneGuard.exe` est produit à côté d'`EliteTune.exe` : il doit rester dans le même dossier.
-
-> Chemin de projet très long (> ~120 caractères) : MSBuild échoue avec `FTK1011`. Utiliser un dossier
-> de compilation court : `cmake -S . -B C:\b\elitetune -G "Visual Studio 17 2022" -A x64`.
+`EliteTuneGuard.exe` et `EliteTuneFakePad.exe` sont produits à côté d'`EliteTune.exe` : le garde-fou doit
+rester dans le même dossier.
 
 ## Tester sans manette
 
@@ -155,17 +153,16 @@ L'état de restauration est écrit dans `%LOCALAPPDATA%\EliteTune\cloak_state.js
 ## Arborescence
 
 ```
-src/core/      Pur, sans Windows, testé : types, moteur, diagnostics, profils JSON, taux de rapport
-src/device/    Abstraction matérielle : IInputSource, XInput, descripteurs, scan PnP, batterie
-src/output/    Sortie : IOutputSink, ViGEm X360, HidHide CLI, session de masquage réversible
-src/runtime/   Thread temps réel (Poller), OutputController, service PnP, journal, stockage des profils
-src/guard/     EliteTuneGuard.exe : restauration après arrêt + sonde
-src/app/       Interface ImGui / D3D11
-tests/         Tests
+rust/et-core/                Pur, sans Windows, testé : moteur, filtre RC, courbes, profils JSON, taux de
+                             rapport, diagnostics, identifiants matériels, publications GitHub (tests/)
+rust/elitetune/src/sys/      Windows : XInput, PnP (SetupAPI), HidHide CLI, ViGEm X360, WinHTTP, dialogues
+rust/elitetune/src/runtime/  Thread temps réel (Poller), sortie virtuelle, service PnP, journal, profils, mises à jour
+rust/elitetune/src/ui/       Interface egui : cadre, 5 pages, thèmes, widgets, radar, éditeur de courbe
+rust/elitetune/src/bin/      EliteTuneGuard.exe (restauration après arrêt + sonde), EliteTuneFakePad.exe
 docs/          Gates, diagnostics, profils, logiciel vs matériel
 installer/     Script Inno Setup et texte d'avant installation
 assets/        Icône (générée par tools/make_icon.ps1)
-tools/         Fausse manette, construction de l'installeur, génération de l'icône
+tools/         Construction de l'installeur, génération de l'icône
 ```
 
 ## Feuille de route

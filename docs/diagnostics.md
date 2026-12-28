@@ -4,7 +4,7 @@ Tous les tests mesurent le **signal brut XInput**, avant EliteTune. Rien n'est �
 Une suggestion ne modifie les réglages logiciels du stick que si l'utilisateur clique dessus ; elle est
 alors visible et modifiable dans Stick Tuning.
 
-Code : `src/core/diagnostics.h/.cpp` (pur, testé dans `tests/core_tests.cpp`), page dans `src/app/app.cpp`.
+Code : `rust/et-core/src/diagnostics.rs` (pur, testé dans `rust/et-core/tests/core.rs`), page dans `rust/elitetune/src/ui/diagnostics.rs`.
 
 ## Repos (drift)
 

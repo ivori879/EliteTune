@@ -1,11 +1,11 @@
-﻿; Installeur EliteTune (Inno Setup 6). Construire avec tools\make_installer.ps1.
+; Installeur EliteTune (Inno Setup 6). Construire avec tools\make_installer.ps1.
 ;   ISCC.exe /DAppVersion=1.0.0 installer\elitetune.iss
 
 #ifndef AppVersion
   #define AppVersion "1.0.0"
 #endif
 #ifndef BinDir
-  #define BinDir "..\build\vs2022\bin\Release"
+  #define BinDir "..\rust\target\release"
 #endif
 
 [Setup]

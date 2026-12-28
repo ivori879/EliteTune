@@ -1,4 +1,4 @@
-# Gates et pipeline de traitement (implémenté en P2 : `src/core/engine.cpp`)
+# Gates et pipeline de traitement (implémenté en P2 : `rust/et-core/src/engine.rs`)
 
 Entrée : position brute normalisée `v = (x, y)` dans [-1, 1]², `r = |v|`, `θ = atan2(y, x)`.
 Paramètres par stick : deadzone intérieure `di`, deadzone extérieure `de` (`0 ≤ di < 1 - de`),
@@ -89,7 +89,7 @@ Avec des réglages neutres, les 256 valeurs sont inchangées (testé). Les crans
   et l'arrondi float y serait amplifié. Au coin exact, l'écart reste sous 1e-3 (seuil du test), soit moins d'un dixième de pour cent.
 - Coût mesuré : environ 0,3 µs par état (deux sticks, Round Diagonal, courbe de 12 points).
 
-## Tests (`tests/core_tests.cpp`)
+## Tests (`rust/et-core/tests/core.rs`)
 
 - Sortie finie et bornée pour toutes les gates et des réglages extrêmes, y compris en entrée NaN ou infinie.
 - Paramètres invalides ramenés dans leurs plages.
