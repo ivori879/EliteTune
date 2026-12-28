@@ -16,12 +16,12 @@ use crate::sys::util::{app_data_dir, shell_open};
 impl App {
     fn draw_appearance_card(&mut self, ui: &mut Ui) {
         let p = pal();
-        card(ui, "Apparence", "INTERFACE", vec2(0.0, 0.0), |ui| {
+        card(ui, "Apparence", "Interface", vec2(0.0, 0.0), |ui| {
             let col_w = ui.available_width() * 0.5;
             ui.horizontal_top(|ui| {
                 ui.vertical(|ui| {
                     ui.set_width(col_w - 10.0);
-                    overline(ui, "THÈME", p.text_faint);
+                    overline(ui, "Thème", p.text_faint);
                     ui.horizontal_wrapped(|ui| {
                         for t in ThemeId::ALL {
                             let tip = match t {
@@ -47,7 +47,7 @@ impl App {
                     );
                 });
                 ui.vertical(|ui| {
-                    overline(ui, "TAILLE DE L'INTERFACE", p.text_faint);
+                    overline(ui, "Taille de l'interface", p.text_faint);
                     ui.horizontal_wrapped(|ui| {
                         for s in [90, 100, 110, 125, 150] {
                             if chip(ui, &format!("{s} %"), self.ui_scale_pct == s).clicked() && self.ui_scale_pct != s {
@@ -75,10 +75,10 @@ impl App {
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = gap;
             // Source d'entree.
-            card(ui, "Source d'entrée", "XINPUT", vec2(half, 0.0), |ui| {
+            card(ui, "Source d'entrée", "XInput", vec2(half, 0.0), |ui| {
                 let d = &st.device;
                 kv_row(ui, "Backend", if d.backend.is_empty() { "XInput 1.4" } else { &d.backend }, p.text, true, kw);
-                kv_row(ui, "État", if st.connected { "connectée" } else { "aucune manette" }, if st.connected { p.green } else { p.text_dim }, false, kw);
+                kv_row(ui, "État", if st.connected { "connectée" } else { "aucune manette" }, if st.connected { p.text } else { p.text_dim }, false, kw);
                 kv_row(ui, "Slot XInput", &if st.connected { d.slot.to_string() } else { "-".into() }, p.text, true, kw);
                 if d.vid_pid_known {
                     kv_row(ui, "VID:PID", &format!("{:04X}:{:04X}  (v{:04X})", d.vid, d.pid, d.product_version), p.text, true, kw);
@@ -86,7 +86,7 @@ impl App {
                     kv_row(ui, "VID:PID", "inconnus", p.amber, true, kw);
                 }
                 let (md, via_pnp) = self.current_desc(st);
-                kv_row(ui, "Modèle", md.map_or("non répertorié", |m| m.name), if md.is_some_and(|m| m.is_elite2) { p.green } else { p.amber }, false, kw);
+                kv_row(ui, "Modèle", md.map_or("non répertorié", |m| m.name), if md.is_some_and(|m| m.is_elite2) { p.text } else { p.amber }, false, kw);
                 if via_pnp {
                     kv_row(ui, "Modèle déduit de", "liste PnP (XInput donne un identifiant générique)", p.text_dim, false, kw);
                 }
@@ -99,7 +99,7 @@ impl App {
                 }
                 kv_row(ui, "Identification", if d.id_method.is_empty() { "-" } else { &d.id_method }, p.text_dim, false, kw);
                 if let Some(m) = md {
-                    kv_row(ui, "PID validé sur matériel", if m.verified { "oui" } else { "non (à confirmer sur la manette)" }, if m.verified { p.green } else { p.amber }, false, kw);
+                    kv_row(ui, "PID validé sur matériel", if m.verified { "oui" } else { "non (à confirmer sur la manette)" }, if m.verified { p.text } else { p.amber }, false, kw);
                 }
                 ui.add_space(4.0);
                 ui.horizontal(|ui| {
@@ -116,14 +116,14 @@ impl App {
                 });
             });
             // Boucle temps reel.
-            card(ui, "Boucle temps réel", "WINDOWS", vec2(ui.available_width(), 0.0), |ui| {
+            card(ui, "Boucle temps réel", "Windows", vec2(ui.available_width(), 0.0), |ui| {
                 let q = &st.poll;
                 kv_row(ui, "Cible", "1000 Hz", p.text, true, kw);
-                kv_row(ui, "Mesurée", &format!("{:.0} Hz", q.loop_hz), if q.loop_hz > 900.0 { p.green } else { p.amber }, true, kw);
+                kv_row(ui, "Mesurée", &format!("{:.0} Hz", q.loop_hz), if q.loop_hz > 900.0 { p.text } else { p.amber }, true, kw);
                 kv_row(ui, "Pire écart (250 ms)", &format!("{:.2} ms", q.max_gap_ms), if q.max_gap_ms > 4.0 { p.amber } else { p.text }, true, kw);
                 kv_row(ui, "Coût d'une lecture", &format!("{:.1} µs", q.avg_read_us), p.text, true, kw);
-                kv_row(ui, "MMCSS « Games »", if q.mmcss { "actif" } else { "indisponible" }, if q.mmcss { p.green } else { p.amber }, false, kw);
-                kv_row(ui, "Timer haute résolution", if q.high_res_timer { "oui" } else { "non" }, if q.high_res_timer { p.green } else { p.amber }, false, kw);
+                kv_row(ui, "MMCSS « Games »", if q.mmcss { "actif" } else { "indisponible" }, if q.mmcss { p.text } else { p.amber }, false, kw);
+                kv_row(ui, "Timer haute résolution", if q.high_res_timer { "oui" } else { "non" }, if q.high_res_timer { p.text } else { p.amber }, false, kw);
                 kv_row(ui, "Échantillons perdus", &q.dropped.to_string(), if q.dropped > 0 { p.amber } else { p.text }, true, kw);
             });
         });
@@ -133,7 +133,7 @@ impl App {
         card(ui, "Sortie virtuelle & masquage", "", vec2(0.0, 0.0), |ui| self.draw_output_details(ui, &os, kw));
 
         ui.add_space(gap - ui.spacing().item_spacing.y);
-        card(ui, "Périphériques Xbox", "SETUPAPI · LECTURE SEULE", vec2(0.0, 0.0), |ui| {
+        card(ui, "Périphériques Xbox", "SetupAPI · lecture seule", vec2(0.0, 0.0), |ui| {
             let devs = self.pnp.devices();
             ui.horizontal(|ui| {
                 if button(ui, "Rescanner").clicked() {
@@ -194,7 +194,7 @@ impl App {
         let p = pal();
         let guard = guard_path().exists();
         let state_col = match os.state {
-            OutputState::Active => p.green,
+            OutputState::Active => p.text,
             OutputState::Error => p.red,
             _ => p.text_dim,
         };
@@ -202,17 +202,17 @@ impl App {
         kv_row(ui, "ViGEmBus", if os.vigem_installed { "installé (pilote signé, projet archivé)" } else { "absent" }, if os.vigem_installed { p.text } else { p.amber }, false, kw);
         kv_row(ui, "HidHide", if os.hidhide_installed { &os.hidhide_path } else { "absent" }, if os.hidhide_installed { p.text } else { p.amber }, true, kw);
         kv_row(ui, "Droits administrateur", if os.elevated { "oui" } else { "non" }, p.text, false, kw);
-        kv_row(ui, "Garde-fou", if guard { "EliteTuneGuard.exe présent" } else { "absent : pas de restauration après plantage" }, if guard { p.green } else { p.red }, false, kw);
+        kv_row(ui, "Garde-fou", if guard { "EliteTuneGuard.exe présent" } else { "absent : pas de restauration après plantage" }, if guard { p.text } else { p.red }, false, kw);
         kv_row(ui, "Slot XInput virtuel", &if os.virtual_slot >= 0 { os.virtual_slot.to_string() } else { "-".into() }, p.text, true, kw);
-        kv_row(ui, "Masquage HidHide", if os.cloak_active { "actif (posé par EliteTune)" } else { "inactif" }, if os.cloak_active { p.green } else { p.text_dim }, false, kw);
+        kv_row(ui, "Masquage HidHide", if os.cloak_active { "actif (posé par EliteTune)" } else { "inactif" }, if os.cloak_active { p.text } else { p.text_dim }, false, kw);
         if !os.hidden_by_us.is_empty() {
-            section_label(ui, "PÉRIPHÉRIQUES MASQUÉS PAR ELITETUNE (retirés à la désactivation)");
+            section_label(ui, "Périphériques masqués par EliteTune (retirés à la désactivation)");
             for d in &os.hidden_by_us {
                 ui.label(egui::RichText::new(d).font(f_mono(sz::MONO - 1.0)));
             }
         }
         if os.probe_valid {
-            section_label(ui, "CE QUE VOIT UN JEU (sonde : processus non autorisé dans HidHide)");
+            section_label(ui, "Ce que voit un jeu (sonde : processus non autorisé dans HidHide)");
             if os.probe.is_empty() {
                 colored(ui, "aucune manette XInput", p.text_faint);
             }
@@ -237,7 +237,7 @@ impl App {
         let us = self.updater.status();
         let configured = us.state != UpdateState::NotConfigured;
         let busy = self.updater.busy() || matches!(us.state, UpdateState::Checking | UpdateState::Downloading);
-        card(ui, "Mises à jour", "GITHUB RELEASES", vec2(0.0, 0.0), |ui| {
+        card(ui, "Mises à jour", "GitHub Releases", vec2(0.0, 0.0), |ui| {
             let kw = 180.0;
             kv_row(ui, "Version installée", VERSION, p.text, true, kw);
             let src = if configured { format!("github.com/{}", self.updater.repo()) } else { "non configurée".into() };
@@ -269,7 +269,7 @@ impl App {
                 }
                 UpdateState::Idle | UpdateState::Checking => {}
                 UpdateState::UpToDate => {
-                    colored(ui, "EliteTune est à jour.", p.green);
+                    colored(ui, "EliteTune est à jour", p.text_dim);
                 }
                 UpdateState::Error => {
                     wrapped(ui, &us.message, p.red);

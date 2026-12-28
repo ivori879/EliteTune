@@ -194,7 +194,7 @@ pub mod sz {
     pub const MONO_BIG: f32 = 24.0;
     pub const TITLE: f32 = 26.0;
     pub const CARD_TITLE: f32 = 16.0;
-    pub const CAPS: f32 = 11.0;
+    pub const CAPS: f32 = 12.0;
 }
 
 fn load_font(files: &[&str]) -> Option<Vec<u8>> {
@@ -265,7 +265,7 @@ pub fn apply_style(ctx: &egui::Context, p: &Palette) {
     v.selection.bg_fill = alpha(p.green, 64);
     v.selection.stroke = Stroke::new(1.0, p.green);
     v.slider_trailing_fill = true;
-    let r = CornerRadius::same(7);
+    let r = CornerRadius::same(8);
     let w = &mut v.widgets;
     w.noninteractive.bg_fill = p.panel;
     w.noninteractive.weak_bg_fill = p.panel;
@@ -284,8 +284,8 @@ pub fn apply_style(ctx: &egui::Context, p: &Palette) {
     ctx.set_visuals(v);
 
     ctx.all_styles_mut(|s| {
-        s.spacing.item_spacing = egui::vec2(9.0, 8.0);
-        s.spacing.button_padding = egui::vec2(11.0, 5.0);
+        s.spacing.item_spacing = egui::vec2(8.0, 8.0);
+        s.spacing.button_padding = egui::vec2(12.0, 6.0);
         s.spacing.interact_size.y = 28.0;
         s.spacing.window_margin = Margin::same(14);
         s.spacing.menu_margin = Margin::same(8);

@@ -28,6 +28,30 @@ pub fn style_for(accent: Color32, dot: bool) -> BadgeStyle {
     BadgeStyle { fg: accent, bg: alpha(accent, 30), border: alpha(accent, 30), dot, dot_color: accent }
 }
 
+/// Pastille d'etat neutre : fond de controle, texte normal, point colore seulement pour le sens
+/// (vert = en service, ambre = a surveiller, rouge = erreur). La couleur reste dans le point.
+pub fn status_style(dot: Option<Color32>) -> BadgeStyle {
+    let p = pal();
+    BadgeStyle { fg: p.text_strong, bg: p.control, border: p.control, dot: dot.is_some(), dot_color: dot.unwrap_or(Color32::TRANSPARENT) }
+}
+
+/// Graduations d'instrument (signature d'EliteTune) : un trait tous les 10 %, plus long a 50 et 100 %.
+pub fn graduations(painter: &egui::Painter, x0: f32, x1: f32, y: f32) {
+    let p = pal();
+    for k in 0..=10 {
+        let x = x0 + (x1 - x0) * k as f32 / 10.0;
+        let major = k % 5 == 0;
+        painter.line_segment([pos2(x, y), pos2(x, y + if major { 5.0 } else { 3.0 })], Stroke::new(1.0, if major { p.radar_ring } else { p.grid }));
+    }
+}
+
+/// Rectangle de la ligne de titre d'une carte (pour y placer une legende ou un etat a droite).
+pub fn card_title_rect(ui: &Ui) -> Rect {
+    let title_h = text_size(ui, "Ag", &f_semi(sz::CARD_TITLE)).y;
+    let r = ui.max_rect();
+    Rect::from_min_size(r.min, vec2(r.width(), title_h))
+}
+
 pub fn neutral_style() -> BadgeStyle {
     let p = pal();
     BadgeStyle { fg: p.text_strong, bg: p.control, border: p.control, dot: false, dot_color: Color32::TRANSPARENT }
@@ -51,8 +75,8 @@ pub fn badge_font(ui: &mut Ui, text: &str, st: BadgeStyle, font: FontId) -> Resp
 
 pub fn paint_badge(ui: &Ui, rect: Rect, text: &str, st: BadgeStyle, font: &FontId) {
     let p = ui.painter();
-    p.rect_filled(rect, CornerRadius::same(7), st.bg);
-    p.rect_stroke(rect, CornerRadius::same(7), Stroke::new(1.0, st.border), StrokeKind::Inside);
+    p.rect_filled(rect, CornerRadius::same(8), st.bg);
+    p.rect_stroke(rect, CornerRadius::same(8), Stroke::new(1.0, st.border), StrokeKind::Inside);
     let ts = text_size(ui, text, font);
     let mut x = rect.left() + 11.0;
     if st.dot {
@@ -65,7 +89,7 @@ pub fn paint_badge(ui: &Ui, rect: Rect, text: &str, st: BadgeStyle, font: &FontI
 
 // --- Cartes --------------------------------------------------------------------------
 
-pub const CARD_PAD: EVec2 = vec2(18.0, 16.0);
+pub const CARD_PAD: EVec2 = vec2(20.0, 16.0);
 
 /// Carte : fond, bordure, relief discret, titre (et etiquette en pastille a droite).
 /// `size.x == 0` : toute la largeur ; `size.y == 0` : hauteur selon le contenu.
@@ -82,11 +106,8 @@ pub fn card<R>(ui: &mut Ui, title: &str, tag: &str, size: EVec2, add: impl FnOnc
         let ts = text_size(ui, title, &font);
         ui.painter().text(r.left_top(), Align2::LEFT_TOP, title, font, p.text);
         if !tag.is_empty() {
-            let cf = f_semi(sz::CAPS);
-            let tts = text_size(ui, tag, &cf);
-            let pill = Rect::from_min_size(pos2(r.right() - tts.x - 14.0, r.top() + (ts.y - tts.y - 6.0) * 0.5), vec2(tts.x + 14.0, tts.y + 6.0));
-            ui.painter().rect_filled(pill, CornerRadius::same(5), p.control);
-            ui.painter().text(pill.center(), Align2::CENTER_CENTER, tag, cf, p.text_dim);
+            // Etiquette discrete, a droite du titre : meta en texte attenue, pas de pastille.
+            ui.painter().text(pos2(r.right(), r.top() + ts.y * 0.5), Align2::RIGHT_CENTER, tag, f_mono(sz::CAPS), p.text_faint);
         }
         ui.add_space(ts.y + 8.0);
     };
@@ -194,7 +215,7 @@ pub fn chip_sized(ui: &mut Ui, label: &str, selected: bool, min: EVec2) -> Respo
     } else {
         (if resp.is_pointer_button_down_on() { p.control_active } else if hov { p.control_hover } else { p.control }, p.text_strong)
     };
-    let r = CornerRadius::same(7);
+    let r = CornerRadius::same(8);
     let painter = ui.painter();
     let mult = if enabled { 1.0 } else { 0.45 };
     painter.rect_filled(rect, r, bg.gamma_multiply(mult));
@@ -226,7 +247,7 @@ pub fn chip_check(ui: &mut Ui, label: &str, v: &mut bool) -> Response {
     let act = resp.is_pointer_button_down_on();
     let mult = if enabled { 1.0 } else { 0.45 };
     let bg = if *v { alpha(p.green, if act { 70 } else if hov { 54 } else { 38 }) } else if act { p.control_active } else if hov { p.control_hover } else { p.control };
-    let r = CornerRadius::same(7);
+    let r = CornerRadius::same(8);
     let painter = ui.painter();
     painter.rect_filled(rect, r, bg.gamma_multiply(mult));
     if *v {
@@ -254,17 +275,19 @@ pub fn primary_button(ui: &mut Ui, label: &str) -> Response {
     let font = f_semi(sz::UI);
     let (rect, resp) = button_rect(ui, label, &font, 6.0, EVec2::ZERO);
     let enabled = ui.is_enabled();
+    // Action principale en blanc casse sur sombre (encre sur clair) : le vert reste reserve a ce qui
+    // est traite et a la selection.
     let bg = if !enabled {
-        p.green.gamma_multiply(0.45)
+        p.text.gamma_multiply(0.35)
     } else if resp.is_pointer_button_down_on() {
-        p.green_active
+        p.text_dim
     } else if resp.hovered() {
-        p.green_hover
+        p.text_strong
     } else {
-        p.green
+        p.text
     };
-    ui.painter().rect_filled(rect, CornerRadius::same(7), bg);
-    ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, font, p.on_accent);
+    ui.painter().rect_filled(rect, CornerRadius::same(8), bg);
+    ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, font, p.bg);
     resp
 }
 
@@ -275,7 +298,7 @@ pub fn danger_button(ui: &mut Ui, label: &str, full_width: bool) -> Response {
     let min = if full_width { vec2(ui.available_width(), 0.0) } else { EVec2::ZERO };
     let (rect, resp) = button_rect(ui, label, &font, 0.0, min);
     let a = if resp.hovered() { 76 } else { 46 };
-    ui.painter().rect_filled(rect, CornerRadius::same(7), alpha(p.red, a));
+    ui.painter().rect_filled(rect, CornerRadius::same(8), alpha(p.red, a));
     ui.painter().text(rect.center(), Align2::CENTER_CENTER, label, font, p.red);
     resp
 }
@@ -322,13 +345,13 @@ pub fn thin_slider(ui: &mut Ui, label: &str, v: &mut f32, vmin: f32, vmax: f32, 
         let th = 4.0;
         painter.rect_filled(Rect::from_min_max(pos2(x0, cy - th * 0.5), pos2(x1, cy + th * 0.5)), CornerRadius::same(2), p.control_active.gamma_multiply(mult));
         let gx = x0 + (x1 - x0) * t;
-        painter.rect_filled(Rect::from_min_max(pos2(x0, cy - th * 0.5), pos2(gx, cy + th * 0.5)), CornerRadius::same(2), p.green.gamma_multiply(mult));
+        painter.rect_filled(Rect::from_min_max(pos2(x0, cy - th * 0.5), pos2(gx, cy + th * 0.5)), CornerRadius::same(2), p.text_dim.gamma_multiply(mult));
         let hov = resp.hovered() || resp.dragged();
         let kr = r + if hov && enabled { 1.5 } else { 0.0 };
         if hov && enabled {
-            painter.circle_filled(pos2(gx, cy), kr + 5.0, alpha(p.green, 40));
+            painter.circle_filled(pos2(gx, cy), kr + 5.0, alpha(p.text, 24));
         }
-        painter.circle_filled(pos2(gx, cy), kr, p.green.gamma_multiply(mult));
+        painter.circle_filled(pos2(gx, cy), kr, p.text.gamma_multiply(mult));
         painter.circle_filled(pos2(gx, cy), kr * 0.42, if p.light { alpha(Color32::WHITE, 200) } else { alpha(p.on_accent, 200) });
     }
     painter.text(pos2(rect.right(), cy), Align2::RIGHT_CENTER, fmt(*v), mf, p.text.gamma_multiply(mult));
@@ -343,7 +366,7 @@ pub fn kv_row(ui: &mut Ui, key: &str, value: &str, color: Color32, mono: bool, k
     let p = pal();
     let kf = f_ui(sz::UI - 0.5);
     let vf = if mono { f_mono(sz::MONO) } else { f_ui(sz::UI - 0.5) };
-    let h = text_size(ui, "Ag", &kf).y.max(text_size(ui, "0", &vf).y) + 5.0;
+    let h = text_size(ui, "Ag", &kf).y.max(text_size(ui, "0", &vf).y) + 4.0;
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::hover());
     let painter = ui.painter();
     painter.text(pos2(rect.left(), rect.center().y), Align2::LEFT_CENTER, key, kf, p.text_dim);
@@ -471,7 +494,7 @@ pub fn radar(ui: &mut Ui, size: f32, inp: &RadarInput) -> Response {
         }
     }
     if zoom > 1.0 {
-        painter.text(rect.left_top() + vec2(8.0, 6.0), Align2::LEFT_TOP, format!("zoom x{}", zoom.round()), f_ui(sz::UI - 1.0), p.amber);
+        painter.text(rect.left_top() + vec2(8.0, 6.0), Align2::LEFT_TOP, format!("zoom x{}", zoom.round()), f_mono(sz::CAPS), p.text_faint);
     }
 
     // --- Calques de diagnostic ---
@@ -543,7 +566,7 @@ pub fn radar(ui: &mut Ui, size: f32, inp: &RadarInput) -> Response {
 
     if let (Some(prm), true) = (inp.params, inp.layers.zones) {
         let zone = alpha(p.amber, 34);
-        let edge = Stroke::new(1.2, alpha(p.amber, 150));
+        let edge = Stroke::new(1.0, alpha(p.amber, 110));
         let cc = c + vec2(prm.center.x * big_r, -prm.center.y * big_r); // deadzones centrees sur le centre corrige
         if prm.gate == Gate::Square {
             let w = prm.inner * big_r;
@@ -585,7 +608,6 @@ pub fn radar(ui: &mut Ui, size: f32, inp: &RadarInput) -> Response {
             if inp.layers.raw && (po - pr).length_sq() > 2.0 {
                 painter.line_segment([pr, po], Stroke::new(1.0, alpha(p.text_dim, 150)));
             }
-            painter.circle_filled(po, 11.0, alpha(p.green, 50));
             painter.circle_filled(po, 5.5, p.green);
         }
         if inp.layers.raw {

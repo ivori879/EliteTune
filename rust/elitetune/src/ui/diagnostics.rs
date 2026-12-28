@@ -71,7 +71,7 @@ impl App {
             }
         }
 
-        card(ui, "Choisir un test", "SIGNAL BRUT", vec2(0.0, 0.0), |ui| {
+        card(ui, "Choisir un test", "Signal brut", vec2(0.0, 0.0), |ui| {
             ui.horizontal_wrapped(|ui| {
                 let running = self.diag_running;
                 ui.add_enabled_ui(!running, |ui| {
@@ -134,7 +134,7 @@ impl App {
 
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = gap;
-            card(ui, if self.diag_left { "Stick gauche" } else { "Stick droit" }, "BRUT", vec2(left_w, avail.y), |ui| {
+            card(ui, if self.diag_left { "Stick gauche" } else { "Stick droit" }, "Brut", vec2(left_w, avail.y), |ui| {
                 thin_slider(ui, "Zoom", &mut self.diag_zoom, 1.0, 20.0, |v| format!("x{v:.0}"), 48.0, 240.0);
                 let inn = ui.available_size();
                 let size = inn.x.min(inn.y - 52.0).max(140.0);
@@ -192,7 +192,10 @@ impl App {
                     kv_row(ui, "Verdict (indicatif)", t, col, false, kw);
                 };
                 let cp = *self.params_for(self.diag_left);
-                row(ui, "Réglage actuel", &format!("inner {:.1} %  outer {:.1} %  centre ({:+.2}, {:+.2}) %", cp.inner * 100.0, cp.outer * 100.0, cp.center.x * 100.0, cp.center.y * 100.0), p.text_dim);
+                section_label(ui, "Réglage actuel");
+                row(ui, "Deadzone intérieure", &format!("{:.1} %", cp.inner * 100.0).replace('.', ","), p.text_dim);
+                row(ui, "Deadzone extérieure", &format!("{:.1} %", cp.outer * 100.0).replace('.', ","), p.text_dim);
+                row(ui, "Centre X / Y", &format!("{:+.2} / {:+.2} %", cp.center.x * 100.0, cp.center.y * 100.0).replace('.', ","), p.text_dim);
                 ui.add_space(6.0);
                 let running = self.diag_running;
                 let mut apply: Option<(&str, f32, Option<Vec2>, f32)> = None;
@@ -201,7 +204,7 @@ impl App {
                         if rs.n == 0 {
                             faint(ui, "Pas encore de mesure.");
                         } else {
-                            section_label(ui, "MESURE");
+                            section_label(ui, "Mesure");
                             row(ui, "Échantillons", &format!("{}", rs.n), p.text);
                             row(ui, "Décalage moyen X", &pctc(rs.mean.x), p.text);
                             row(ui, "Décalage moyen Y", &pctc(rs.mean.y), p.text);
@@ -211,7 +214,7 @@ impl App {
                             row(ui, "Écart max au zéro", &pctc(rs.max_abs), p.text);
                             verdict(ui, magnitude(rs.mean));
                             ui.add_space(8.0);
-                            section_label(ui, "SUGGESTIONS");
+                            section_label(ui, "Suggestions");
                             ui.add_enabled_ui(!running && rs.n >= 30, |ui| {
                                 ui.horizontal_wrapped(|ui| {
                                     if button(ui, &format!("Deadzone intérieure {:.1} %", rs.suggested_inner_raw * 100.0))
@@ -235,7 +238,7 @@ impl App {
                         if rt.n == 0 {
                             faint(ui, "Pas encore de lâcher enregistré.");
                         } else {
-                            section_label(ui, "RETOURS");
+                            section_label(ui, "Retours");
                             for q in self.ret.points() {
                                 ui.label(
                                     egui::RichText::new(format!(
@@ -256,7 +259,7 @@ impl App {
                             row(ui, "Dispersion", &pctc(rt.spread), p.text);
                             verdict(ui, rt.max_abs);
                             ui.add_space(8.0);
-                            section_label(ui, "SUGGESTION");
+                            section_label(ui, "Suggestion");
                             ui.add_enabled_ui(!running && rt.n >= 3, |ui| {
                                 if button(ui, &format!("Deadzone intérieure {:.1} %", rt.suggested_inner_raw * 100.0))
                                     .on_hover_text("Couvre tous les retours mesurés + 25 % de marge : le stick lâché ne\nproduit plus de mouvement. Remet le centre à zéro.")
@@ -275,7 +278,7 @@ impl App {
                         if cs.filled == 0 {
                             faint(ui, "Pas encore de mesure.");
                         } else {
-                            section_label(ui, "CONTOUR");
+                            section_label(ui, "Contour");
                             row(ui, "Couverture", &format!("{:.0} %  ({} / {} secteurs de 5°)", cs.coverage * 100.0, cs.filled, CircularityAnalyzer::BINS), if cs.coverage >= 0.95 { p.green } else { p.amber });
                             row(ui, "Rayon moyen", &format!("{:.1} %", cs.mean_radius * 100.0), p.text);
                             row(ui, "Rayon min / max", &format!("{:.1} %  /  {:.1} %", cs.min_radius * 100.0, cs.max_radius * 100.0), p.text);
@@ -298,7 +301,7 @@ impl App {
                                 );
                             } else if cs.min_radius < 0.99 && cs.coverage >= 0.95 {
                                 let outer = (1.0 - cs.min_radius + 0.01).clamp(0.0, 0.5);
-                                section_label(ui, "SUGGESTION");
+                                section_label(ui, "Suggestion");
                                 ui.add_enabled_ui(!running, |ui| {
                                     if button(ui, &format!("Deadzone extérieure {:.1} %", outer * 100.0)).clicked() {
                                         apply = Some(("Deadzone extérieure", -1.0, None, outer));
@@ -310,7 +313,7 @@ impl App {
                     }
                     DiagTest::Resolution => {
                         let (ax, ay) = (self.res.x(), self.res.y());
-                        section_label(ui, "PAR AXE");
+                        section_label(ui, "Par axe");
                         let axis = |ui: &mut Ui, name: &str, a: &AxisResolution| {
                             let v = if a.step > 0 { format!("{:6} valeurs   pas {}   ~{:.1} bits", a.distinct, a.step, a.bits) } else { format!("{:6} valeurs   (balayez davantage)", a.distinct) };
                             kv_row(ui, name, &v, if a.step > 0 { p.text } else { p.text_faint }, true, kw);

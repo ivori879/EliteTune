@@ -56,11 +56,11 @@ impl Page {
 
     fn subtitle(self) -> &'static str {
         match self {
-            Page::Overview => "Surveillez les entrées et l'état de la sortie virtuelle.",
-            Page::Tuning => "Ajustez les zones mortes et la courbe de réponse de votre manette.",
-            Page::Diagnostics => "Mesurez le signal brut avant tout traitement.",
-            Page::Profiles => "Enregistrez vos réglages logiciels et comparez leurs courbes de réponse.",
-            Page::Settings => "Inspectez les pilotes, la boucle temps réel et le journal système.",
+            Page::Overview => "Surveillez les entrées et l'état de la sortie virtuelle",
+            Page::Tuning => "Ajustez les zones mortes et la courbe de réponse de votre manette",
+            Page::Diagnostics => "Mesurez le signal brut avant tout traitement",
+            Page::Profiles => "Enregistrez vos réglages logiciels et comparez leurs courbes de réponse",
+            Page::Settings => "Inspectez les pilotes, la boucle temps réel et le journal système",
         }
     }
 }
@@ -586,7 +586,7 @@ impl App {
     // --- Cadre -------------------------------------------------------------------------
 
     fn page_header(&self, ui: &mut Ui) {
-        ui.label(egui::RichText::new(self.page.name()).font(f_bold(sz::TITLE)).color(pal().text));
+        ui.label(egui::RichText::new(self.page.name()).font(f_semi(sz::TITLE)).color(pal().text));
         ui.add_space(-6.0);
         ui.label(egui::RichText::new(self.page.subtitle()).color(pal().text_dim));
         ui.add_space(8.0);
@@ -676,29 +676,29 @@ impl App {
         match os.state {
             OutputState::Active => {
                 let t = format!("Sortie X360 virtuelle{}", if os.cloak_active { " · Elite masquée" } else { "" });
-                chip_at(ui, &t, style_for(p.green, true), out_tip);
+                chip_at(ui, &t, status_style(Some(p.green)), out_tip);
             }
             OutputState::Starting | OutputState::Stopping => {
-                chip_at(ui, &format!("Sortie : {}", os.state.name()), style_for(p.amber, true), out_tip);
+                chip_at(ui, &format!("Sortie : {}", os.state.name()), status_style(Some(p.amber)), out_tip);
             }
             OutputState::Error => {
-                chip_at(ui, "Sortie : erreur", style_for(p.red, true), out_tip);
+                chip_at(ui, "Sortie : erreur", status_style(Some(p.red)), out_tip);
             }
             OutputState::Off => {
                 chip_at(ui, "Sortie native", neutral_style(), out_tip);
             }
         }
-        chip_at(ui, "Mode logiciel", style_for(p.amber, true), "Tous les traitements de cette application sont faits par Windows (couche logicielle).\nRien n'est écrit dans la mémoire de la manette.");
+        chip_at(ui, "Mode logiciel", status_style(None), "Tous les traitements de cette application sont faits par Windows (couche logicielle).\nRien n'est écrit dans la mémoire de la manette.");
         // Batterie (sans fil seulement : en USB, XInput repond « filaire » sans niveau).
         if st.connected && self.battery.ok && self.battery.level >= 0 {
             let lvl = self.battery.level;
             let col = if lvl <= 0 { p.red } else if lvl == 1 { p.amber } else { p.green };
-            chip_at(ui, &format!("Batterie {}", et_core::device::battery_level_name(lvl)), style_for(col, true), "Palier rapporté par XInput (vide / faible / moyenne / pleine) : pas de pourcentage.");
+            chip_at(ui, &format!("Batterie {}", et_core::device::battery_level_name(lvl)), status_style(Some(col)), "Palier rapporté par XInput (vide / faible / moyenne / pleine) : pas de pourcentage.");
         }
         // Mise a jour disponible : clic = page Parametres.
         let us = self.updater.status();
         if matches!(us.state, UpdateState::Available | UpdateState::Downloading | UpdateState::Ready) {
-            if chip_at(ui, &format!("Mise à jour {}", us.release.version), style_for(p.green, true), "Nouvelle version disponible. Clic : Paramètres & logs.").clicked() {
+            if chip_at(ui, &format!("Mise à jour {}", us.release.version), status_style(Some(p.green)), "Nouvelle version disponible. Clic : Paramètres & logs.").clicked() {
                 self.page = Page::Settings;
             }
         }
@@ -713,7 +713,7 @@ impl App {
             if self.has_active && modified {
                 lbl += " · modifié";
             }
-            let bs = if self.has_active { style_for(if modified { p.amber } else { p.green }, false) } else { neutral_style() };
+            let bs = if self.has_active { status_style(Some(if modified { p.amber } else { p.green })) } else { status_style(None) };
             chip_at(ui, &lbl, bs, if self.has_active { "Profil chargé (page Profils & comparateur)." } else { "Aucun profil chargé : les réglages en cours sont conservés automatiquement." });
         }
     }
@@ -731,14 +731,14 @@ impl App {
         ui.painter().circle_stroke(lr.center(), logo * 0.29, Stroke::new(2.2, p.on_accent));
         ui.painter().circle_filled(lr.center(), logo * 0.1, p.on_accent);
         ui.painter().text(pos2(lr.right() + 10.0, lp.y - 1.0), Align2::LEFT_TOP, "EliteTune", f_semi(sz::CARD_TITLE * 1.1), p.text);
-        ui.painter().text(pos2(lr.right() + 10.0, lp.y + 22.0), Align2::LEFT_TOP, "ELITE SERIES 2", f_semi(sz::CAPS * 0.9), p.text_dim);
-        let sep_y = lp.y + logo + 22.0;
+        ui.painter().text(pos2(lr.right() + 10.0, lp.y + 22.0), Align2::LEFT_TOP, "Elite Series 2", f_ui(sz::CAPS), p.text_dim);
+        let sep_y = lp.y + logo + 20.0;
         ui.painter().line_segment([pos2(rect.left() + pad, sep_y), pos2(rect.right() - pad, sep_y)], Stroke::new(1.0, p.border));
-        ui.painter().text(pos2(rect.left() + pad + 4.0, sep_y + 20.0), Align2::LEFT_TOP, "NAVIGATION", f_semi(sz::CAPS), p.text_faint);
+        ui.painter().text(pos2(rect.left() + pad + 4.0, sep_y + 24.0), Align2::LEFT_TOP, "Navigation", f_ui(sz::CAPS), p.text_faint);
 
-        let item_h = 42.0;
+        let item_h = 36.0;
         let iw = rect.width() - pad * 2.0;
-        let mut y = sep_y + 44.0;
+        let mut y = sep_y + 48.0;
         for (i, pg) in Page::ALL.iter().enumerate() {
             let r = Rect::from_min_size(pos2(rect.left() + pad, y), vec2(iw, item_h));
             let resp = ui.interact(r, ui.scope_id().with(("nav", i)), Sense::click());
@@ -758,7 +758,7 @@ impl App {
             if resp.clicked() {
                 self.page = *pg;
             }
-            y += item_h + 4.0;
+            y += item_h + 4.0 - 2.0;
         }
 
         // Pied : manette detectee et version, dans un encart arrondi.
@@ -877,7 +877,7 @@ impl eframe::App for App {
         let st = self.frame_logic(&ctx);
         let p = pal();
         egui::Panel::left("sidebar")
-            .exact_size(236.0)
+            .exact_size(240.0)
             .resizable(false)
             .show_separator_line(false)
             .frame(egui::Frame::new().fill(p.side))

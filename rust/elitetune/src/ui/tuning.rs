@@ -60,7 +60,7 @@ impl App {
             } else {
                 format!("G : {ml}  ·  D : {mr}")
             };
-            card_corner_badge(ui, &lbl, style_for(if self.engine.enabled { p.green } else { p.amber }, true));
+            card_corner_badge(ui, &lbl, status_style(Some(if self.engine.enabled { p.green } else { p.amber })));
 
             ui.horizontal_wrapped(|ui| {
                 changed |= chip_check(ui, "Traitement actif", &mut self.engine.enabled).changed();
@@ -118,10 +118,8 @@ impl App {
             } else {
                 (p.green, "Appliqué à la manette virtuelle, dans le même cycle que la lecture (1 kHz).")
             };
-            wrapped(ui, msg, col);
-            faint(
-                ui,
-                "Rien n'est écrit dans la manette. Réglages conservés automatiquement d'une session à l'autre ; pour les nommer, page Profils. \
+            wrapped(ui, msg, col).on_hover_text(
+                "Rien n'est écrit dans la manette. Réglages conservés automatiquement d'une session à l'autre ; pour les nommer, page Profils.\n\
                  Transformation de la position de chaque stick (et lissage RC si activé) : aucune macro, aucun anti-recul.",
             );
         });
@@ -143,8 +141,8 @@ impl App {
 
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = gap;
-            card(ui, if self.tune_left { "Stick gauche" } else { "Stick droit" }, "APERÇU", vec2(left_w, avail.y), |ui| {
-                self.draw_layer_legend(ui, true);
+            card(ui, if self.tune_left { "Stick gauche" } else { "Stick droit" }, "Aperçu", vec2(left_w, avail.y), |ui| {
+                self.draw_layer_legend(ui, true, false);
                 let inn = ui.available_size();
                 let text_h = 3.2 * 20.0;
                 let size = inn.x.min(inn.y - text_h).max(140.0);
@@ -221,7 +219,7 @@ impl App {
         let left_w = (avail.x * 0.42).clamp(300.0, avail.x * 0.48);
         ui.horizontal_top(|ui| {
             ui.spacing_mut().item_spacing.x = gap;
-            card(ui, "Gâchettes", "BRUT → TRAITÉ", vec2(left_w, avail.y), |ui| {
+            card(ui, "Gâchettes", "Brut → traité", vec2(left_w, avail.y), |ui| {
                 let block = |ui: &mut Ui, name: &str, raw_v: u8, tp: &TriggerParams, selected: bool| {
                     let out_v = process_trigger(raw_v, tp);
                     ui.add_space(8.0);
@@ -282,7 +280,7 @@ impl App {
                 let tp = if self.tune_lt { &mut self.engine.lt } else { &mut self.engine.rt };
                 let mut ch = false;
                 ui.add_space(6.0);
-                section_label(ui, "COURSE");
+                section_label(ui, "Course");
                 ch |= pct_slider(ui, "Début ignoré", &mut tp.inner, 30.0, "Début de course sans effet : évite les pressions involontaires.");
                 ch |= pct_slider(ui, "Fin à 100 %", &mut tp.outer, 30.0, "Fin de course où la sortie est déjà à 100 % : tir complet sans enfoncer à fond.");
                 ch |= pct_slider(ui, "Anti-deadzone", &mut tp.anti_deadzone, 40.0, "Sortie minimale dès le début ignoré franchi, pour passer la deadzone de gâchette du jeu.");
@@ -302,7 +300,7 @@ impl App {
 fn stick_params_ui(ui: &mut Ui, p: &mut StickParams, raw: Vec2, live: bool, curve_h: f32) -> bool {
     let pl = pal();
     let mut ch = false;
-    section_label(ui, "MODE");
+    section_label(ui, "Mode");
     let mode_raw_rc = p.pure_raw && p.raw_rc;
     ui.horizontal_wrapped(|ui| {
         if chip(ui, "Traitement", !p.pure_raw).on_hover_text("Gate, deadzones, filtre RC et courbe de réponse appliqués (réglages ci-dessous).").clicked() {
@@ -332,7 +330,7 @@ fn stick_params_ui(ui: &mut Ui, p: &mut StickParams, raw: Vec2, live: bool, curv
         // Badge et detail sur leur propre ligne : jamais coupes.
         let on = p.raw_mode_active();
         ui.horizontal_wrapped(|ui| {
-            badge(ui, if on { "RAW + COURBE + RC ACTIF" } else { "PURE RAW ACTIF" }, style_for(pl.green, true));
+            badge(ui, if on { "Raw + Courbe + RC actif" } else { "Pure Raw actif" }, status_style(Some(pl.green)));
             let d = if on && p.expo != 0.0 && p.rc.enabled {
                 format!("courbe {:+.1} · RC {:.0} Hz {}", p.expo * 10.0, p.rc.cutoff_hz, if p.raw_stage == RcStage::PreCurve { "avant courbe" } else { "après courbe" })
             } else if on && p.expo != 0.0 {
@@ -360,7 +358,7 @@ fn stick_params_ui(ui: &mut Ui, p: &mut StickParams, raw: Vec2, live: bool, curv
     let mut gch = false;
     ui.add_space(6.0);
     ui.add_enabled_ui(!p.pure_raw, |ui| {
-        section_label(ui, "GATE");
+        section_label(ui, "Gate");
         ui.horizontal(|ui| {
             for gate in [Gate::Radial, Gate::Square, Gate::RoundDiagonal] {
                 if chip(ui, gate.name(), g.gate == gate).clicked() {
@@ -378,7 +376,7 @@ fn stick_params_ui(ui: &mut Ui, p: &mut StickParams, raw: Vec2, live: bool, curv
             },
         );
         ui.add_space(6.0);
-        section_label(ui, "DEADZONES");
+        section_label(ui, "Deadzones");
         gch |= pct_slider(ui, "Intérieure", &mut g.inner, 30.0, "Zone centrale sans sortie : absorbe le bruit et le drift au repos.");
         gch |= pct_slider(ui, "Extérieure", &mut g.outer, 20.0, "Bord où la sortie est déjà à 100 % : garantit d'atteindre le maximum.");
         gch |= pct_slider(
@@ -396,7 +394,7 @@ fn stick_params_ui(ui: &mut Ui, p: &mut StickParams, raw: Vec2, live: bool, curv
     ui.add_space(6.0);
     // Filtre RC : actif en mode Traitement et en Raw + Courbe + RC ; ignore en Pure Raw (bypass).
     ui.add_enabled_ui(!(p.pure_raw && !p.raw_rc), |ui| {
-        section_label(ui, "FILTRE RC (PASSE-BAS 1ER ORDRE)");
+        section_label(ui, "Filtre RC (passe-bas du 1er ordre)");
         ui.horizontal(|ui| {
             ch |= chip_check(ui, "Filtre RC", &mut p.rc.enabled)
                 .on_hover_text("Lisse le micro-jitter du capteur. Contrepartie : un retard, d'autant plus grand que\nla fréquence de coupure est basse. Calculé à 1 kHz avec le temps réel entre deux cycles.")
@@ -450,7 +448,7 @@ fn stick_params_ui(ui: &mut Ui, p: &mut StickParams, raw: Vec2, live: bool, curv
     // Courbe exposant : separee du filtre RC, active en Traitement et en Raw + Courbe + RC.
     ui.add_space(6.0);
     ui.add_enabled_ui(!(p.pure_raw && !p.raw_rc), |ui| {
-        section_label(ui, "COURBE CONCAVE / CONVEXE");
+        section_label(ui, "Courbe concave / convexe");
         // Affiche de -10 a +10 (pas de 0,1) ; enregistre de -1 a +1 (c = valeur / 10).
         let mut e = p.expo * 10.0;
         let before = e;
@@ -506,7 +504,7 @@ pub fn curve_section(ui: &mut Ui, c: &mut Curve, marker: f32, min_h: f32, expo: 
     let pl = pal();
     let mut ch = false;
     ui.add_space(6.0);
-    section_label(ui, "COURBE DE RÉPONSE");
+    section_label(ui, "Courbe de réponse");
     ui.horizontal_wrapped(|ui| {
         for (name, mid) in [("Linéaire", 0.5), ("Précision", 0.36), ("Très précis", 0.25), ("Réactif", 0.64)] {
             if button(ui, name).clicked() {
@@ -565,7 +563,7 @@ pub fn curve_section(ui: &mut Ui, c: &mut Curve, marker: f32, min_h: f32, expo: 
         ui.add_space(4.0);
         ui.vertical(|ui| {
             ui.set_width(list_w);
-            section_label(ui, "POINTS  entrée → sortie");
+            section_label(ui, "Points  entrée → sortie");
             let mut edited = false;
             for i in 0..c.count {
                 ui.horizontal(|ui| {

@@ -135,7 +135,7 @@ impl App {
                             ui.add_space((list_h * 0.35).max(8.0));
                             ui.vertical_centered(|ui| {
                                 ui.label(egui::RichText::new("Aucun profil enregistré").font(f_semi(sz::CARD_TITLE)).color(p.text));
-                                colored(ui, "Nommez les réglages en cours pour les enregistrer.", p.text_dim);
+                                colored(ui, "Nommez les réglages en cours pour les enregistrer", p.text_dim);
                             });
                         }
                         let modified = self.working_modified();
@@ -205,7 +205,7 @@ impl App {
                         self.refresh_profiles();
                     }
                 });
-                faint(ui, "Fichiers JSON lisibles et modifiables à la main.");
+                faint(ui, "Fichiers JSON lisibles et modifiables à la main");
             });
 
             // --- Profil en cours + comparateur ---
@@ -231,11 +231,11 @@ impl App {
                     }
                     let modified = self.working_modified();
                     let (scol, status) = if !self.has_active {
-                        (p.text_faint, "Non enregistrés dans un profil (conservés automatiquement d'une session à l'autre).".to_string())
+                        (p.text_faint, "Non enregistrés dans un profil, conservés automatiquement d'une session à l'autre".to_string())
                     } else if modified {
-                        (p.amber, format!("Modifiés depuis le chargement de « {} ».", self.active_saved.name))
+                        (p.amber, format!("Modifiés depuis le chargement de « {} »", self.active_saved.name))
                     } else {
-                        (p.green, format!("Identiques au profil « {} ».", self.active_saved.name))
+                        (p.text_dim, format!("Identiques au profil « {} »", self.active_saved.name))
                     };
                     wrapped(ui, &status, scol);
                     let named = !self.name_buf.trim().is_empty() && (safe_file_name(&self.name_buf) != "profil" || self.name_buf == "profil");
@@ -398,7 +398,7 @@ impl App {
                 let preview = self.cmp_idx.map(|i| self.profiles[i].p.name.clone()).unwrap_or_else(|| "Valeurs par défaut".into());
                 egui::ComboBox::from_id_salt("cmp_combo")
                     .width(220.0)
-                    .selected_text(egui::RichText::new(preview).color(p.indigo))
+                    .selected_text(egui::RichText::new(preview).color(p.text))
                     .show_ui(ui, |ui| {
                         if ui.selectable_label(self.cmp_idx.is_none(), "Valeurs par défaut").clicked() {
                             self.cmp_idx = None;
@@ -464,7 +464,7 @@ impl App {
                         // En diagonale, Square et Round Diagonal sortent jusqu'a sqrt(2) (coin de la plage XInput).
                         pu.set_plot_bounds(PlotBounds::from_min_max([-0.02, -0.02], [1.02, if stick && self.cmp_diag { 1.48 } else { 1.08 }]));
                         pu.line(Line::new("", PlotPoints::new(vec![[0.0, 0.0], [1.0, 1.0]])).color(p.text_faint).width(1.0));
-                        pu.line(Line::new(bname.clone(), PlotPoints::new(yb)).color(p.indigo).width(2.0));
+                        pu.line(Line::new(bname.clone(), PlotPoints::new(yb)).color(p.text_faint).width(2.0));
                         pu.line(Line::new("En cours", PlotPoints::new(ya)).color(p.green).width(2.0));
                     });
                 ui.vertical(|ui| {
@@ -478,7 +478,7 @@ impl App {
                         ui.end_row();
                         let mut row = |ui: &mut Ui, k: &str, va: String, vb: String| {
                             ui.label(egui::RichText::new(k).color(p.text_dim));
-                            let col = if va != vb { p.amber } else { p.text };
+                            let col = if va != vb { p.text } else { p.text_faint };
                             ui.label(egui::RichText::new(va).font(f_mono(sz::MONO)).color(col));
                             ui.label(egui::RichText::new(vb).font(f_mono(sz::MONO)).color(col));
                             ui.end_row();
@@ -503,7 +503,7 @@ impl App {
                     });
                 });
             });
-            faint(ui, if stick { "Amplitude de sortie le long de l'axe X (ou de la diagonale), centre corrigé inclus." } else { "Sortie en fonction de la course rapportée par la manette." });
+            faint(ui, if stick { "Amplitude de sortie le long de l'axe X (ou de la diagonale), centre corrigé inclus" } else { "Sortie en fonction de la course rapportée par la manette" });
         });
     }
 }
