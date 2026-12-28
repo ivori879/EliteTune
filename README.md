@@ -235,3 +235,16 @@ GitHub autorise 60 vérifications par heure et par connexion. Réessayez plus ta
 
 *EliteTune n'est ni affilié à Microsoft ni approuvé par Microsoft. Xbox et Xbox Elite sont des marques de
 Microsoft.*
+
+## Compiler depuis les sources
+
+Architecture, compilation (CMake + Visual Studio 2022), tests et publication : voir [docs/developpement.md](docs/developpement.md).
+
+## Composants tiers
+
+EliteTune utilise des bibliothèques libres :
+
+- [Dear ImGui](https://github.com/ocornut/imgui) et [ImPlot](https://github.com/epezent/implot) (MIT) : interface et graphiques.
+- [ViGEmClient](https://github.com/nefarius/ViGEmClient) (MIT) : manette virtuelle.
+- [nlohmann/json](https://github.com/nlohmann/json) (MIT) : profils.
+- [FreeType](https://freetype.org) (licence FTL) : rendu du texte. Portions of this software are copyright © The FreeType Project (www.freetype.org). All rights reserved.

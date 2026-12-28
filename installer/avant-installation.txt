@@ -1,0 +1,27 @@
+﻿EliteTune — ce que fait ce logiciel, et ce qu'il ne fait pas
+
+CE QU'IL FAIT
+• Lit votre manette Xbox Elite Series 2 (USB ou Bluetooth) via XInput, à 1 000 Hz.
+• Applique, sous Windows uniquement, des réglages de joysticks et de gâchettes :
+  deadzones, anti-deadzone, gates (Radial, Square, Round Diagonal), courbes de réponse.
+• Envoie le résultat aux jeux par une manette Xbox 360 virtuelle (pilote ViGEmBus),
+  et peut masquer la vraie manette aux jeux (pilote HidHide) pour éviter les doublons.
+• Mesure le drift, le retour au centre, la circularité, le taux de rapport et la latence ajoutée.
+
+CE QU'IL NE FAIT PAS
+• Rien n'est écrit dans la manette : pas de firmware, pas de mémoire matérielle.
+  Les profils de l'app Xbox Accessoires restent indépendants.
+• Aucune macro, aucun anti-recul, aucun tir rapide, aucune aide à la visée.
+• Aucun pilote non signé, aucune injection dans les jeux.
+
+À SAVOIR
+• Anti-cheat : ViGEmBus et HidHide sont des pilotes publics et signés, mais aucun éditeur
+  de jeu ne garantit qu'une manette virtuelle ne sera pas signalée. Utilisation à vos risques.
+• BYPASS (bouton ou Ctrl+Alt+B) rend immédiatement la manette native aux jeux.
+• Si EliteTune s'arrête ou plante, son garde-fou restaure HidHide tel qu'il était.
+• Bluetooth : pris en charge, mais moins régulier que le câble USB pour la compétition.
+• Ce programme n'est pas signé numériquement : Windows SmartScreen peut afficher un avertissement.
+
+PILOTES
+L'étape suivante peut installer ViGEmBus et HidHide depuis leurs paquets officiels, avec winget.
+Ils restent installés si vous désinstallez EliteTune (d'autres logiciels peuvent les utiliser).

@@ -1,0 +1,13 @@
+# Compilation
+build/
+out/
+.vs/
+*.user
+
+# Journaux
+logs/
+
+# Installeurs et empreintes : publies comme fichiers des Releases GitHub, pas dans le depot.
+# Les notes de version, elles, sont gardees.
+dist/*
+!dist/NOTES-*.md
